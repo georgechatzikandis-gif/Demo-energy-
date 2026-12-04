@@ -293,5 +293,9 @@ v.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));v.load();
 const play=()=>{const p=v.play();p&&p.catch(()=>{b.hidden=false})};
 v.addEventListener('playing',()=>b.hidden=true);v.addEventListener('canplay',()=>{if(v.paused)play()},{once:true});
 setTimeout(()=>{if(v.paused)b.hidden=false},4000);b.onclick=play;addEventListener('touchend',()=>{if(v.paused&&scrollY<innerHeight)play()},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)play()});play()})();
+const kick=()=>{if(v.paused&&!document.hidden&&scrollY<innerHeight){v.muted=true;play()}};
+v.setAttribute('muted','');v.autoplay=true;['loadeddata','canplaythrough'].forEach(n=>v.addEventListener(n,kick));
+['pointerdown','pointermove','mousemove','keydown','scroll','wheel','click','focus','pageshow'].forEach(n=>addEventListener(n,kick,{passive:true}));
+let n=0;const iv=setInterval(()=>{kick();if(++n>20||v.currentTime>1)clearInterval(iv)},500);
+document.addEventListener('visibilitychange',kick);play()})();
 </script></body></html>
